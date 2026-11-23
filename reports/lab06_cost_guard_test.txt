@@ -1,0 +1,15 @@
+ Container 06-lab-complete-agent-1 Started 
+== Cost guard: MONTHLY_BUDGET_USD=0.00005, mỗi request ~$0.00002
+req 1 -> {"user_id":"carol","question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","model":"gpt-4o-mini","turn":1,"served_by":"58c3a7397097","cost_usd":1.89e-05,"month_spent_usd":1.89e-05,"rate
+req 2 -> {"user_id":"carol","question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","model":"gpt-4o-mini","turn":2,"served_by":"58c3a7397097","cost_usd":1.89e-05,"month_spent_usd":3.78e-05,"rate
+req 3 -> {"user_id":"carol","question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","model":"gpt-4o-mini","turn":3,"served_by":"58c3a7397097","cost_usd":1.89e-05,"month_spent_usd":5.67e-05,"rate
+req 4 -> {"detail":{"error":"Monthly budget exhausted","used_usd":5.7e-05,"budget_usd":5e-05,"resets":"first day of next month (UTC)"}} [402]
+== user khác (dave) vẫn còn budget
+[200]
+== Redis key
+cost:stateless-1795419522:2026-11
+cost:dave:2026-11
+cost:alice:2026-11
+cost:carol:2026-11
+cost:bob:2026-11
+0.0000567

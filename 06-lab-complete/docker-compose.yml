@@ -1,26 +1,35 @@
-version: "3.9"
-
+# Nginx :80 -> agent (scale được) :8000 -> Redis :6379
+# Chạy:  cp .env.example .env && docker compose up -d --build
+# Scale: docker compose up -d --scale agent=3
 services:
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx.Dockerfile   # config được bake vào image (không phụ thuộc bind-mount)
+    ports:
+      - "80:80"
+    depends_on:
+      - agent
+    restart: unless-stopped
+
   agent:
     build: .
-    ports:
-      - "8000:8000"
-    environment:
-      - ENVIRONMENT=staging
-      - APP_NAME=Production AI Agent
-      - REDIS_URL=redis://redis:6379/0
     env_file:
-      - .env.local
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - PORT=8000
     depends_on:
       redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c",
-             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 30s
-      timeout: 10s
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 15s
+      timeout: 5s
       retries: 3
       start_period: 15s
+    stop_grace_period: 35s
     restart: unless-stopped
 
   redis:
@@ -31,3 +40,4 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
+    restart: unless-stopped

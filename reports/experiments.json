@@ -1,0 +1,49 @@
+{
+  "baseline_alerts": {},
+  "A": {
+    "change": {
+      "MOCK_ERROR_RATE": "0.2"
+    },
+    "alert": "AgentHighErrorRate",
+    "pending_s": 27.2,
+    "firing_s": 90.6,
+    "alerts_at_firing": {
+      "AgentHighErrorRate": "firing"
+    },
+    "error_trace_id": "e03eb4865e681b9f47dd9fed40a1da22"
+  },
+  "B": {
+    "change": {
+      "MOCK_SLOW_RATE": "0.3"
+    },
+    "alert": "AgentHighLatencyP95",
+    "pending_s": 24.2,
+    "firing_s": 141.7,
+    "alerts_at_firing": {
+      "AgentHighLatencyP95": "firing"
+    },
+    "slow_trace_id": "0dd48ccc745c2a8220803edbb16d3cf0",
+    "slow_trace_ms": 1757.034179
+  },
+  "C": {
+    "change": {
+      "LLM_MODEL": "mock-llm-large"
+    },
+    "alert": "LLMCostBurnRateHigh",
+    "pending_s": 21.1,
+    "firing_s": 138.9,
+    "alerts_at_firing": {
+      "LLMCostBurnRateHigh": "firing"
+    }
+  },
+  "D": {
+    "change": "docker pause d14p-agent-1",
+    "alert": "AgentInstanceDown",
+    "pending_s": 9.0,
+    "firing_s": 39.2,
+    "alerts_at_firing": {
+      "LLMCostBurnRateHigh": "firing",
+      "AgentInstanceDown": "firing"
+    }
+  }
+}

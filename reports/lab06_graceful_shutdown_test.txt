@@ -1,0 +1,20 @@
+== Graceful shutdown: 8 request song song đang chạy khi gửi SIGTERM (docker compose stop = SIGTERM)
+in-flight req 1 -> 200
+in-flight req 2 -> 200
+in-flight req 3 -> 200
+in-flight req 5 -> 200
+in-flight req 4 -> 200
+in-flight req 6 -> 200
+in-flight req 7 -> 200
+in-flight req 8 -> 200
+ Container 06-lab-complete-agent-1 Stopped 
+exit code container: 0
+== log của agent khi nhận SIGTERM
+{"ts": "2026-11-23T07:40:15.049964+00:00", "lvl": "INFO", "event": "shutdown", "in_flight_remaining": 0, "uptime_s": 10.9}
+INFO:     Application shutdown complete.
+INFO:     Finished server process [9]
+INFO:     Waiting for application shutdown.
+{"ts": "2026-11-23T07:40:15.052603+00:00", "lvl": "INFO", "event": "shutdown", "in_flight_remaining": 0, "uptime_s": 10.9}
+INFO:     Application shutdown complete.
+INFO:     Finished server process [8]
+INFO:     Waiting for child process [9]

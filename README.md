@@ -1,3 +1,31 @@
+# Day 14 — Bài nộp: Production AI Agent + Benchmark & Observability
+
+**Học viên:** Phạm Ngọc Sơn · 2A202603533 · K5-L3A
+
+| Tài liệu | Nội dung |
+|---|---|
+| [MISSION_ANSWERS.md](MISSION_ANSWERS.md) | Đáp án Part 1–5 |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Hướng dẫn deploy + test (⏳ chưa có public URL) |
+| [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md) | Part 7: load test, eval, observability, scaling |
+
+## Chạy local
+
+```bash
+cp .env.example .env            # đổi AGENT_API_KEY thành chuỗi ngẫu nhiên
+docker compose up -d --build    # Nginx :80 -> agent :8000 -> Redis
+docker compose up -d --scale agent=3   # (tuỳ chọn) scale ngang
+
+curl localhost/health
+curl -X POST localhost/ask -H "X-API-Key: $AGENT_API_KEY" -H "Content-Type: application/json"      -d '{"user_id":"test","question":"What is Docker?"}'
+
+KEY=$AGENT_API_KEY tests/smoke_test.sh        # 401 / 200 / 429
+python check_production_ready.py              # 20/20
+```
+
+Mã nguồn agent: [`app/`](app/) (`main.py`, `config.py`, `auth.py`, `rate_limiter.py`, `cost_guard.py`, `store.py`). Bản làm việc tương đương nằm ở [`06-lab-complete/`](06-lab-complete/).
+
+---
+
 # Day 14 — Deployment, Benchmark & Observability
 
 > Đưa agent lên cloud, đo xem nó nhanh và đúng tới đâu, rồi giám sát nó khi chạy thật.

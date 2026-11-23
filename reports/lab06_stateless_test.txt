@@ -1,0 +1,13 @@
+turn 1 served_by=7b89929f58e9
+turn 2 served_by=d0254e098872
+turn 3 served_by=993ee168757f
+turn 4 served_by=7b89929f58e9
+turn 5 served_by=993ee168757f
+turn 6 served_by=993ee168757f
+instances used: ['7b89929f58e9', '993ee168757f', 'd0254e098872']
+killing container d0254e098872
+after kill: turn 7 served_by=7b89929f58e9
+after kill: turn 8 served_by=7b89929f58e9
+after kill: turn 9 served_by=7b89929f58e9
+history messages: 18 (mong đợi 18 = 9 lượt x 2)
+✅ STATELESS OK: conversation còn nguyên sau khi kill 1 instance

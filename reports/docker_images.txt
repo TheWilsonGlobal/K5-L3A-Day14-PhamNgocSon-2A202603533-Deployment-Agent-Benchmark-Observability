@@ -1,0 +1,7 @@
+my-agent:advanced  240MB
+my-agent:develop  1.67GB
+06-lab-complete-agent:latest  250MB
+06-lab-complete-nginx:latest  93.6MB
+my-agent:develop 1667964649 bytes
+my-agent:advanced 240229360 bytes
+06-lab-complete-agent:latest 249675444 bytes

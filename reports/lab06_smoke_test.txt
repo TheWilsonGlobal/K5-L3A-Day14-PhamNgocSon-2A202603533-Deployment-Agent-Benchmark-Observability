@@ -1,0 +1,27 @@
+== /health
+{"status":"ok","version":"1.0.0","instance":"d0254e098872","uptime_seconds":23.2,"total_requests":2,"timestamp":"2026-11-23T07:37:54.493320+00:00"}  [200]
+== /ready
+{"ready":true,"instance":"d0254e098872","in_flight":1}  [200]
+== POST /ask không có key (mong đợi 401)
+{"detail":"Invalid or missing API key. Include header: X-API-Key: <key>"}  [401]
+== POST /ask sai key (mong đợi 401)
+{"detail":"Invalid or missing API key. Include header: X-API-Key: <key>"}  [401]
+== POST /ask đúng key (mong đợi 200)
+{"user_id":"alice","question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","model":"gpt-4o-mini","turn":1,"served_by":"d0254e098872","cost_usd":1.89e-05,"month_spent_usd":1.89e-05,"rate_limit_remaining":9,"timestamp":"2026-11-23T07:37:54.926058+00:00"}  [200]
+== Rate limit: 14 request nữa của alice (đã dùng 1/10) -> mong đợi 9x200 rồi 429
+req 01 -> 200
+req 02 -> 200
+req 03 -> 200
+req 04 -> 200
+req 05 -> 200
+req 06 -> 200
+req 07 -> 200
+req 08 -> 200
+req 09 -> 200
+req 10 -> 429
+req 11 -> 429
+req 12 -> 429
+req 13 -> 429
+req 14 -> 429
+== user khác (bob) không bị ảnh hưởng (mong đợi 200)
+[200]
