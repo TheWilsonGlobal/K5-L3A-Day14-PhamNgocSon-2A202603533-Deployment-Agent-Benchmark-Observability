@@ -95,11 +95,20 @@ Log đầy đủ: [`reports/lab06_smoke_test.txt`](reports/lab06_smoke_test.txt)
 ### Exercise 3.1: Render deployment
 
 - **URL:** https://k5-l3a-day14-phamngocson-2a202603533.onrender.com
-- **Platform:** Render, Web Service (Docker, Free) từ repo GitHub, branch `main`, commit `aaa4dd9`.
-- **Screenshot:** [`screenshots/dashboard.png`](screenshots/dashboard.png) (deploy thành công), [`screenshots/running.png`](screenshots/running.png) (service trả JSON).
-- **Kiểm tra từ máy local (26/11/2026):** `/health` `200`, `/ready` `200`, `/ask` không key / sai key `401`, có key `200`, request thứ 11 của cùng user trở đi `429` ([`reports/render_smoke_test_before_fix.txt`](reports/render_smoke_test_before_fix.txt)).
-- **Lỗi cấu hình ở lần deploy đầu (đã sửa một phần):** chưa đặt biến môi trường nên app chạy `development`, `/docs` mở và nhận API key mặc định. Sau khi đặt biến: `production`, `/docs` `404`, key mặc định `401`, key mới `200`.
-- **⚠️ Còn lại:** Redis (Render Key Value) đã tạo nhưng app chưa dùng: 25 request song song của một user có 16–19 request `200` thay vì tối đa 10 ([`reports/render_state_probe.txt`](reports/render_state_probe.txt)). Cần đặt `REDIS_URL` rồi test lại (xem [`DEPLOYMENT.md`](DEPLOYMENT.md)); phần này **chưa đạt** cho tới lúc đó.
+- **Platform:** Render Web Service (Docker, Free) + Render Key Value (Redis), branch `main`, commit `1a00bcd`.
+- **Screenshot:** [dashboard](screenshots/dashboard.png), [service running](screenshots/running.png), [`/ready`](screenshots/running-ready.png), [kết quả test](screenshots/test.png) (dựng từ log thật).
+- **Kiểm tra từ máy local (26/11/2026)** — [`reports/render_smoke_test.txt`](reports/render_smoke_test.txt):
+
+```
+/health, /ready                  -> 200 (storage: redis)
+/ask không key / sai key         -> 401
+/ask đúng key                    -> 200
+cùng user, request 11 trở đi     -> 429
+25 request song song, 1 user     -> đúng 10 x 200, 15 x 429
+/docs, key mặc định              -> 404, 401
+```
+
+- **Bài học thật:** lần deploy đầu chưa đặt biến môi trường nên app chạy `development`, nhận API key mặc định có trong repo và không dùng Redis. Smoke test tuần tự vẫn ra `429` đúng chỗ, chỉ phép thử song song và đối chiếu history mới lộ ra state không dùng chung. Đã sửa: đặt biến, thêm Key Value, và cho app từ chối khởi động khi thiếu cấu hình.
 
 ---
 

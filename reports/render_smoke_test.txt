@@ -1,0 +1,35 @@
+# Render smoke test (commit 1a00bcd, Redis) — 2026-11-26T12:40:31Z
+# BASE=https://k5-l3a-day14-phamngocson-2a202603533.onrender.com
+== /health
+{"status":"ok","version":"1.0.0","instance":"srv-dc4150s9v7es73diass0-hibernate-79b7f86f8-vj6mb","uptime_seconds":23.0,"total_requests":2,"timestamp":"2026-11-26T12:40:33.152372+00:00"}  [200]
+== /ready
+{"ready":true,"instance":"srv-dc4150s9v7es73diass0-hibernate-79b7f86f8-vj6mb","in_flight":1,"storage":"redis"}  [200]
+== POST /ask không có key (mong đợi 401)
+{"detail":"Invalid or missing API key. Include header: X-API-Key: <key>"}  [401]
+== POST /ask sai key (mong đợi 401)
+{"detail":"Invalid or missing API key. Include header: X-API-Key: <key>"}  [401]
+== POST /ask đúng key (mong đợi 200)
+{"user_id":"alice","question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","model":"gpt-4o-mini","turn":1,"served_by":"srv-dc4150s9v7es73diass0-hibernate-79b7f86f8-vj6mb","cost_usd":1.89e-05,"month_spent_usd":1.89e-05,"rate_limit_remaining":9,"timestamp":"2026-11-26T12:40:36.285149+00:00"}  [200]
+== Rate limit: 14 request nữa của alice (đã dùng 1/10) -> mong đợi 9x200 rồi 429
+req 01 -> 200
+req 02 -> 200
+req 03 -> 200
+req 04 -> 200
+req 05 -> 200
+req 06 -> 200
+req 07 -> 200
+req 08 -> 200
+req 09 -> 200
+req 10 -> 429
+req 11 -> 429
+req 12 -> 429
+req 13 -> 429
+req 14 -> 429
+== user khác (bob) không bị ảnh hưởng (mong đợi 200)
+[200]
+== GET /
+{"app":"Production AI Agent","version":"1.0.0","environment":"production","endpoints":{"ask":"POST /ask (X-API-Key)","history":"GET /history/{user_id} (X-API-Key)","health":"GET /health","ready":"GET /ready"}}  [200]
+== GET /docs (mong đợi 404) 404
+== key mặc định (mong đợi 401) 401
+== /history/alice x6 (mong đợi cùng 1 giá trị = 20)
+20 20 20 20 20 20 
