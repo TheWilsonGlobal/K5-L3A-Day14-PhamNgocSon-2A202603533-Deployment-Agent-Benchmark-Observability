@@ -1,0 +1,42 @@
+# Root stack (3 agents) after config fix — 2026-11-26T11:12:45Z
+== /health
+{"status":"ok","version":"1.0.0","instance":"aeec91ffd7ea","uptime_seconds":8.5,"total_requests":3,"timestamp":"2026-11-26T11:12:46.158251+00:00"}  [200]
+== /ready
+{"ready":true,"instance":"aeec91ffd7ea","in_flight":1,"storage":"redis"}  [200]
+== POST /ask không có key (mong đợi 401)
+{"detail":"Invalid or missing API key. Include header: X-API-Key: <key>"}  [401]
+== POST /ask sai key (mong đợi 401)
+{"detail":"Invalid or missing API key. Include header: X-API-Key: <key>"}  [401]
+== POST /ask đúng key (mong đợi 200)
+{"user_id":"alice","question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","model":"gpt-4o-mini","turn":1,"served_by":"44a905d87071","cost_usd":1.89e-05,"month_spent_usd":1.89e-05,"rate_limit_remaining":9,"timestamp":"2026-11-26T11:12:46.614705+00:00"}  [200]
+== Rate limit: 14 request nữa của alice (đã dùng 1/10) -> mong đợi 9x200 rồi 429
+req 01 -> 200
+req 02 -> 200
+req 03 -> 200
+req 04 -> 200
+req 05 -> 200
+req 06 -> 200
+req 07 -> 200
+req 08 -> 200
+req 09 -> 200
+req 10 -> 429
+req 11 -> 429
+req 12 -> 429
+req 13 -> 429
+req 14 -> 429
+== user khác (bob) không bị ảnh hưởng (mong đợi 200)
+[200]
+== stateless
+turn 1 served_by=44a905d87071
+turn 2 served_by=aeec91ffd7ea
+turn 3 served_by=2467b5b6ca6e
+turn 4 served_by=44a905d87071
+turn 5 served_by=44a905d87071
+turn 6 served_by=aeec91ffd7ea
+instances used: ['2467b5b6ca6e', '44a905d87071', 'aeec91ffd7ea']
+killing container 2467b5b6ca6e
+after kill: turn 7 served_by=aeec91ffd7ea
+after kill: turn 8 served_by=44a905d87071
+after kill: turn 9 served_by=44a905d87071
+history messages: 18 (mong đợi 18 = 9 lượt x 2)
+✅ STATELESS OK: conversation còn nguyên sau khi kill 1 instance

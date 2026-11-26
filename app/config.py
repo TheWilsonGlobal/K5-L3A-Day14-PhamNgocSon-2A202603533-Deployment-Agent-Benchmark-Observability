@@ -4,12 +4,18 @@ import logging
 from dataclasses import dataclass, field
 
 
+def on_cloud_platform() -> bool:
+    """Render đặt RENDER=true, Railway đặt RAILWAY_ENVIRONMENT_NAME."""
+    return bool(os.getenv("RENDER") or os.getenv("RAILWAY_ENVIRONMENT_NAME"))
+
+
 @dataclass
 class Settings:
     # Server
     host: str = field(default_factory=lambda: os.getenv("HOST", "0.0.0.0"))
     port: int = field(default_factory=lambda: int(os.getenv("PORT", "8000")))
-    environment: str = field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))
+    environment: str = field(default_factory=lambda: os.getenv(
+        "ENVIRONMENT", "production" if on_cloud_platform() else "development"))
     debug: bool = field(default_factory=lambda: os.getenv("DEBUG", "false").lower() == "true")
     log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO").upper())
 
@@ -49,11 +55,17 @@ class Settings:
 
     def validate(self):
         logger = logging.getLogger(__name__)
-        if self.environment == "production":
-            if self.agent_api_key == "dev-key-change-me":
-                raise ValueError("AGENT_API_KEY must be set in production!")
-            if self.jwt_secret == "dev-jwt-secret":
-                raise ValueError("JWT_SECRET must be set in production!")
+        # Fail closed: trên cloud, thiếu cấu hình thì KHÔNG khởi động, kể cả khi ENVIRONMENT bị đặt sai
+        if self.environment == "production" or on_cloud_platform():
+            problems = []
+            if not self.agent_api_key or "change-me" in self.agent_api_key:
+                problems.append("AGENT_API_KEY")
+            if not self.jwt_secret or "dev-jwt-secret" in self.jwt_secret:
+                problems.append("JWT_SECRET")
+            if not self.redis_url:
+                problems.append("REDIS_URL")
+            if problems:
+                raise ValueError(f"Must be set (non-default) in production: {', '.join(problems)}")
         if not self.openai_api_key:
             logger.warning("OPENAI_API_KEY not set — using mock LLM")
         return self

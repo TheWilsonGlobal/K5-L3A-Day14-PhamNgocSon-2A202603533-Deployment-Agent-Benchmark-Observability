@@ -1,0 +1,14 @@
+# 01 develop (cổng 8000 trên máy đang bị chiếm → uvicorn app:app --port 18001) 2026-11-26T11:13:28Z
+{"answer":"Đây là câu trả lời từ AI agent (mock). Trong production, đây sẽ là response từ OpenAI/Anthropic."}  [200]
+GET /health -> 404
+--- server stdout:
+INFO:     Started server process [34420]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:64107 - "GET / HTTP/1.1" 200 OK
+[DEBUG] Got question: Hello
+[DEBUG] Using key: sk-...(key giả trong code, đã che)
+[DEBUG] Response: Đây là câu trả lời từ AI agent (mock). Trong production, đây sẽ là response từ OpenAI/Anthropic.
+INFO:     127.0.0.1:64110 - "POST /ask?question=Hello HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64111 - "GET /health HTTP/1.1" 404 Not Found

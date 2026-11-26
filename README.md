@@ -5,7 +5,7 @@
 | Tài liệu | Nội dung |
 |---|---|
 | [MISSION_ANSWERS.md](MISSION_ANSWERS.md) | Đáp án Part 1–5 |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Hướng dẫn deploy + test (⏳ chưa có public URL) |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Public URL (Render), kết quả kiểm tra, việc cần làm |
 | [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md) | Part 7: load test, eval, observability, scaling |
 
 ## Chạy local

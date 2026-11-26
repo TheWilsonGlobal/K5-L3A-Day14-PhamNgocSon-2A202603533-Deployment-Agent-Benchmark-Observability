@@ -1,0 +1,8 @@
+PASS | local dev, nothing set | starts | development
+PASS | Render, nothing set (current deploy) | refuses | ValueError: Must be set (non-default) in production: AGENT_API_KEY, JWT_SECRET, REDIS_URL
+PASS | Render, ENVIRONMENT=development, nothing set | refuses | ValueError: Must be set (non-default) in production: AGENT_API_KEY, JWT_SECRET, REDIS_URL
+PASS | Render, secrets but no REDIS_URL | refuses | ValueError: Must be set (non-default) in production: REDIS_URL
+PASS | Render, .env.example placeholders | refuses | ValueError: Must be set (non-default) in production: AGENT_API_KEY, JWT_SECRET
+PASS | Render, all set | starts | production
+PASS | Railway, nothing set | refuses | ValueError: Must be set (non-default) in production: AGENT_API_KEY, JWT_SECRET, REDIS_URL
+PASS | Railway, all set | starts | production

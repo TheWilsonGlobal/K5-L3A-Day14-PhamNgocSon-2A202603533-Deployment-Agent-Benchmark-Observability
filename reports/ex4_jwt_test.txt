@@ -1,0 +1,9 @@
+# 04-api-gateway/production JWT flow (port 18004) 2026-11-26T11:15:31Z
+POST /ask không token {"detail":"Authentication required. Include: Authorization: Bearer <token>"}  [401]
+POST /auth/token (student) -> token 168 ký tự
+claims: {'sub': 'student', 'role': 'user', 'iat': 1795691733, 'exp': 1795695333}
+token hợp lệ {"question":"what is docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","usage":{"requests_remaining":9,"budget_remaining_usd":1.9e-05}}  [200]
+token bị sửa {"detail":"Invalid token."}  [403]
+student gọi /admin/stats {"detail":"Admin only"}  [403]
+rate limit student (đã dùng 1 request), gửi 11:
+200 200 200 200 200 200 200 200 200 429 429 

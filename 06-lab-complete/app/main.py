@@ -227,7 +227,8 @@ def ready():
         raise HTTPException(503, "Not ready")
     if settings.redis_url and not redis_ok():
         raise HTTPException(503, "Redis unavailable")
-    return {"ready": True, "instance": INSTANCE_ID, "in_flight": _in_flight}
+    return {"ready": True, "instance": INSTANCE_ID, "in_flight": _in_flight,
+            "storage": "redis" if settings.redis_url else "in-memory"}
 
 
 @app.get("/metrics", tags=["Operations"])

@@ -1,7 +1,7 @@
 # Day 14 Lab — Mission Answers
 
 > **Học viên:** Phạm Ngọc Sơn · **MSSV:** 2A202603533 · **Lớp:** K5-L3A
-> Mọi số liệu dưới đây là output chạy thật trên máy local (Docker Desktop, WSL2, 4 CPU / 7.7 GB RAM). Log gốc nằm trong [`reports/`](reports/).
+> Mọi số liệu dưới đây là output chạy thật: trên máy local (Docker Desktop, WSL2, 4 CPU / 7.7 GB RAM) và trên Render (Part 3). Log gốc nằm trong [`reports/`](reports/).
 
 ---
 
@@ -19,13 +19,13 @@
 
 ### Exercise 1.2: Chạy basic version
 
-`python app.py` chạy được và `POST /ask?question=Hello` trả lời, nhưng **chưa production-ready** vì mọi mục ở 1.1 vẫn còn: không có health check, secret nằm trong code/log, chỉ bind `localhost`.
+Chạy thật `01-localhost-vs-production/develop` bằng `uvicorn app:app --port 18001` (cổng 8000 trên máy đang bị chương trình khác chiếm nên không dùng `python app.py`). `POST /ask?question=Hello` → `200`, `GET /health` → `404`, và stdout in ra API key hardcode ([`reports/ex1_develop_test.txt`](reports/ex1_develop_test.txt)). Agent chạy được nhưng **chưa production-ready** vì các mục ở 1.1.
 
 ### Exercise 1.3: Comparison table
 
 | Feature | Develop (basic) | Production (advanced) | Tại sao quan trọng? |
 |---|---|---|---|
-| **Config** | Hardcode trong code (`DEBUG=True`, key, DB URL) | `config.py` đọc toàn bộ từ env var (12-factor), có `validate()` chặn key mặc định ở `ENVIRONMENT=production` | Cùng 1 image chạy ở dev/staging/prod; secret không nằm trong git |
+| **Config** | Hardcode trong code (`DEBUG=True`, key, DB URL) | `config.py` đọc toàn bộ từ env var (12-factor); `validate()` chặn secret mặc định (bản Lab 06 còn bắt buộc `REDIS_URL` và kiểm tra cả khi chạy trên Render/Railway) | Cùng 1 image chạy ở dev/staging/prod; secret không nằm trong git |
 | **Health check** | Không có | `GET /health` (liveness) + `GET /ready` (readiness) | Platform tự restart khi chết, LB chỉ route khi sẵn sàng |
 | **Logging** | `print()` kèm secret | JSON log có field cố định, không log secret | Parse/search được ở Loki/Datadog, không rò rỉ |
 | **Shutdown** | Tắt đột ngột, mất request đang xử lý | `lifespan` + xử lý `SIGTERM`, đặt `is_ready=False`, chờ request in-flight | Deploy/scale không làm rớt request của người dùng |
@@ -49,7 +49,7 @@
 ```bash
 docker build -f 02-docker/develop/Dockerfile -t my-agent:develop .
 ```
-Build thành công, image chạy được `python app.py` trên cổng 8000.
+Build thành công. Chạy container `docker run -p 18002:8000 my-agent:develop`: `GET /health` → `200 {"status":"ok",...,"container":true}`, `POST /ask?question=What%20is%20Docker` → `200` ([`reports/ex2_develop_container_test.txt`](reports/ex2_develop_container_test.txt)).
 
 ### Exercise 2.3: Multi-stage build (`02-docker/production/Dockerfile`)
 
@@ -92,11 +92,14 @@ Log đầy đủ: [`reports/lab06_smoke_test.txt`](reports/lab06_smoke_test.txt)
 
 ## Part 3: Cloud Deployment
 
-### Exercise 3.1: Railway / Render deployment
+### Exercise 3.1: Render deployment
 
-- **URL:** ⏳ **CHƯA DEPLOY** — xem [`DEPLOYMENT.md`](DEPLOYMENT.md).
-- **Lý do:** deploy lên Railway/Render cần đăng nhập tài khoản và thao tác trên dashboard của chủ tài khoản; việc này không thể làm thay từ môi trường tự động, và cũng không bịa URL. Toàn bộ cấu hình đã sẵn sàng (`railway.toml`, `render.yaml` có Redis, `.env.example`) và đã được kiểm chứng bằng cùng image ở local (Part 2, 4, 5).
-- **Screenshot:** sẽ bổ sung vào `screenshots/` sau khi deploy.
+- **URL:** https://k5-l3a-day14-phamngocson-2a202603533.onrender.com
+- **Platform:** Render, Web Service (Docker, Free) từ repo GitHub, branch `main`, commit `aaa4dd9`.
+- **Screenshot:** [`screenshots/dashboard.png`](screenshots/dashboard.png) (deploy thành công), [`screenshots/running.png`](screenshots/running.png) (service trả JSON).
+- **Kiểm tra từ máy local (26/11/2026):** `/health` `200`, `/ready` `200`, `/ask` không key / sai key `401`, có key `200`, request thứ 11 của cùng user trở đi `429` ([`reports/render_smoke_test_before_fix.txt`](reports/render_smoke_test_before_fix.txt)).
+- **Lỗi cấu hình ở lần deploy đầu (đã sửa một phần):** chưa đặt biến môi trường nên app chạy `development`, `/docs` mở và nhận API key mặc định. Sau khi đặt biến: `production`, `/docs` `404`, key mặc định `401`, key mới `200`.
+- **⚠️ Còn lại:** Redis (Render Key Value) đã tạo nhưng app chưa dùng: 25 request song song của một user có 16–19 request `200` thay vì tối đa 10 ([`reports/render_state_probe.txt`](reports/render_state_probe.txt)). Cần đặt `REDIS_URL` rồi test lại (xem [`DEPLOYMENT.md`](DEPLOYMENT.md)); phần này **chưa đạt** cho tới lúc đó.
 
 ---
 
@@ -118,7 +121,20 @@ Toàn bộ test chạy trên Lab 06 qua Nginx (`http://localhost`), log: [`repor
 
 ### Exercise 4.2: JWT (đọc `04-api-gateway/production/auth.py`)
 
-Flow: `POST /token` (username/password) → server ký JWT HS256 chứa `sub`, `role`, `exp` (60 phút) → client gửi `Authorization: Bearer <token>` → server verify chữ ký + hạn, **không cần tra DB mỗi request**. Khác API key: token **tự hết hạn**, mang **claims** (role) và **không thể sửa** nếu không có secret. (Bài nộp Lab 06 dùng API key theo yêu cầu đề; phần JWT đã đọc và hiểu nhưng không chạy riêng.)
+Flow: `POST /auth/token` (username/password) → server ký JWT HS256 chứa `sub`, `role`, `iat`, `exp` (60 phút) → client gửi `Authorization: Bearer <token>` → server verify chữ ký + hạn, **không cần tra DB mỗi request**. Khác API key: token **tự hết hạn**, mang **claims** (role) và **không thể sửa** nếu không có secret.
+
+Chạy thật `04-api-gateway/production` ([`reports/ex4_jwt_test.txt`](reports/ex4_jwt_test.txt)):
+
+```
+không token                -> 401
+đăng nhập student          -> token (claims sub=student, role=user, exp = iat + 3600)
+token hợp lệ               -> 200
+token bị sửa               -> 403 Invalid token
+student gọi /admin/stats   -> 403 Admin only
+rate limit student         -> tổng 10 request 200, sau đó 429
+```
+
+(Bài nộp Lab 06 dùng API key theo yêu cầu đề.)
 
 ### Exercise 4.3: Rate limiting
 
@@ -215,4 +231,6 @@ history messages: 18 (mong đợi 18 = 9 lượt x 2)
 ## Part 6/7 — xem thêm
 
 - Kiểm tra production readiness: `python check_production_ready.py` → **20/20 checks passed (100%)**.
+- Fail-closed config (thiếu secret/Redis trên cloud thì app không khởi động): [`reports/config_failclosed_test.txt`](reports/config_failclosed_test.txt), 8/8 PASS.
+- Stack ở root repo (3 agent) chạy lại smoke test + stateless sau khi sửa: [`reports/root_stack_test.txt`](reports/root_stack_test.txt).
 - Benchmark & observability: [`BENCHMARK_REPORT.md`](BENCHMARK_REPORT.md).

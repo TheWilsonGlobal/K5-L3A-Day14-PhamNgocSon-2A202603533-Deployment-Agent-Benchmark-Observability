@@ -1,0 +1,59 @@
+# Render smoke test (BEFORE config fix: ENVIRONMENT unset, default API key) — 2026-11-26T11:09:42Z
+# BASE=https://k5-l3a-day14-phamngocson-2a202603533.onrender.com
+== /health
+{"status":"ok","version":"1.0.0","instance":"srv-dc4150s9v7es73diass0-hibernate-c8bbb688f-l7zfq","uptime_seconds":113.0,"total_requests":3,"timestamp":"2026-11-26T11:09:44.020245+00:00"}  [200]
+== /ready
+{"ready":true,"instance":"srv-dc4150s9v7es73diass0-hibernate-c8bbb688f-l7zfq","in_flight":1}  [200]
+== POST /ask không có key (mong đợi 401)
+{"detail":"Invalid or missing API key. Include header: X-API-Key: <key>"}  [401]
+== POST /ask sai key (mong đợi 401)
+{"detail":"Invalid or missing API key. Include header: X-API-Key: <key>"}  [401]
+== POST /ask đúng key (mong đợi 200)
+{"user_id":"alice","question":"What is Docker?","answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!","model":"gpt-4o-mini","turn":1,"served_by":"srv-dc4150s9v7es73diass0-hibernate-c8bbb688f-l7zfq","cost_usd":1.89e-05,"month_spent_usd":1.89e-05,"rate_limit_remaining":9,"timestamp":"2026-11-26T11:09:46.345136+00:00"}  [200]
+== Rate limit: 14 request nữa của alice (đã dùng 1/10) -> mong đợi 9x200 rồi 429
+req 01 -> 200
+req 02 -> 200
+req 03 -> 200
+req 04 -> 200
+req 05 -> 200
+req 06 -> 200
+req 07 -> 200
+req 08 -> 200
+req 09 -> 200
+req 10 -> 429
+req 11 -> 429
+req 12 -> 429
+req 13 -> 429
+req 14 -> 429
+== user khác (bob) không bị ảnh hưởng (mong đợi 200)
+[200]
+== GET /history/alice x8 (đếm số tin nhắn mỗi lần gọi)
+count= 20 served_by= l7zfq
+count= 20 served_by= l7zfq
+count= 20 served_by= l7zfq
+count= 20 served_by= l7zfq
+count= 20 served_by= l7zfq
+count= 20 served_by= l7zfq
+count= 20 served_by= l7zfq
+count= 20 served_by= l7zfq
+# Worker/state probe 2026-11-26T11:10:18Z
+== /health x14 (mỗi worker có uptime/total_requests riêng)
+start_ts_offset 151.1 total_requests 11 l7zfq
+start_ts_offset 151.9 total_requests 12 l7zfq
+start_ts_offset 152.5 total_requests 13 l7zfq
+start_ts_offset 152.9 total_requests 14 l7zfq
+start_ts_offset 153.4 total_requests 15 l7zfq
+start_ts_offset 154.0 total_requests 16 l7zfq
+start_ts_offset 154.8 total_requests 17 l7zfq
+start_ts_offset 155.3 total_requests 18 l7zfq
+start_ts_offset 156.0 total_requests 19 l7zfq
+start_ts_offset 156.7 total_requests 20 l7zfq
+start_ts_offset 157.1 total_requests 21 l7zfq
+start_ts_offset 157.8 total_requests 22 l7zfq
+start_ts_offset 158.2 total_requests 23 l7zfq
+start_ts_offset 158.7 total_requests 24 l7zfq
+== alice: history x14
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 
+== 4 /ask cho user probe-x rồi đọc history x14
+200 200 200 200 
+8 8 8 8 8 8 8 8 8 8 8 8 8 8 

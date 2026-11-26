@@ -1,0 +1,16 @@
+# 2026-11-26T12:25:43Z user probe-bcb6ce
+25 /ask song song: {429: 6, 200: 19} (state dùng chung -> tối đa 10 x 200)
+40 /history song song, số tin nhắn thấy được: {18: 39, 20: 1} (dùng chung -> 1 giá trị duy nhất)
+total_requests từ 30 /metrics song song: [25, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]
+
+# Cấu hình sau khi đặt env (code commit aaa4dd9) 2026-11-26T12:27:01Z
+GET / {"app":"Production AI Agent","version":"1.0.0","environment":"production","endpoints":{"ask":"POST /ask (X-API-Key)","history":"GET /history/{user_id} (X-API-Key)","health":"GET /health","ready":"GET /ready"}} [200]
+GET /ready {"ready":true,"instance":"srv-dc4150s9v7es73diass0-hibernate-7bbdb9bf46-z67t9","in_flight":1} [200]
+GET /docs 404
+POST /ask không key 401
+GET /metrics key mặc định 401
+GET /metrics key mới 200
+# 2026-11-26T12:27:08Z user probe-cbe9dc
+25 /ask song song: {200: 16, 429: 9} (state dùng chung -> tối đa 10 x 200)
+40 /history song song, số tin nhắn thấy được: {20: 40} (dùng chung -> 1 giá trị duy nhất)
+total_requests từ 30 /metrics song song: [85, 86, 87, 88, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116]

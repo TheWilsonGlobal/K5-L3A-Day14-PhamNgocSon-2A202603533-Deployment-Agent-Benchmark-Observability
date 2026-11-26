@@ -1,0 +1,10 @@
+# my-agent:develop container 2026-11-26T11:13:31Z
+GET / {"message":"Agent is running in a Docker container!"}  [200]
+GET /health {"status":"ok","uptime_seconds":0.3,"container":true}  [200]
+{"answer":"Container là cách đóng gói app để chạy ở mọi nơi. Build once, run anywhere!"}  [200]
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     172.17.0.1:59462 - "GET / HTTP/1.1" 200 OK
+INFO:     172.17.0.1:59464 - "GET / HTTP/1.1" 200 OK
+INFO:     172.17.0.1:59480 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.17.0.1:59494 - "POST /ask?question=What%20is%20Docker HTTP/1.1" 200 OK

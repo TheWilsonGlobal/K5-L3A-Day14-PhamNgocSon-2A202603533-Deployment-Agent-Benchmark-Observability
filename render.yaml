@@ -2,8 +2,8 @@ services:
   - type: web
     name: ai-agent-production
     runtime: docker
-    region: singapore
-    plan: starter
+    region: oregon
+    plan: free
     healthCheckPath: /health
     autoDeploy: true
     envVars:
@@ -28,6 +28,7 @@ services:
           property: connectionString
   - type: redis
     name: agent-redis
+    region: oregon   # phải cùng region với web service để dùng được internal URL
     plan: free
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []
